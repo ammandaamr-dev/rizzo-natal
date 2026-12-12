@@ -1,0 +1,14 @@
+{
+  "name": "rizzo-natal-operador",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App do operador do ensaio de Natal Rizzo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.0"
+  }
+}

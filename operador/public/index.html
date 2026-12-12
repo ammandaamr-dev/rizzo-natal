@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rizzo Natal · Operador</title>
+<style>
+:root{--bg:#110809;--fg:#fbf3ea;--muted:rgba(246,232,220,.7);--dim:rgba(246,232,220,.5);--glass:rgba(255,255,255,.05);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);
+--gold:#e6c07a;--gold2:#f3dca6;--chipbg:rgba(212,160,67,.16);--chipbd:rgba(226,181,95,.38);--btn:linear-gradient(90deg,#8e1224 0%,#a81c2a 62%,#94661f 100%);--ok:#7fd3a0;--bad:#ff7b6e;
+--sans:-apple-system,BlinkMacSystemFont,'Geist','Segoe UI',Roboto,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(70vmax 50vmax at 0 0,rgba(150,22,36,.35),transparent 60%),radial-gradient(60vmax 50vmax at 100% 100%,rgba(196,140,52,.14),transparent 60%),var(--bg);color:var(--fg);font:15px/1.45 var(--sans);min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.topo{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(17,8,9,.85);backdrop-filter:blur(10px);z-index:5}
+.topo img{height:30px}
+.topo .esp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.ok i{background:var(--ok)} .pill.bad i{background:var(--bad)} .pill.gold{background:var(--chipbg);border-color:var(--chipbd);color:var(--gold2)}
+main{padding:26px 22px 80px;max-width:1500px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:14px;background:var(--btn);color:#fff;font-weight:600;box-shadow:0 12px 30px -12px rgba(190,40,40,.7);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--glass2);border:1px solid var(--line);box-shadow:none;font-weight:500}
+.btn.gr{padding:20px 34px;font-size:20px;border-radius:18px}
+.btn:disabled{opacity:.45;cursor:default}
+.cartao{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:28px}
+h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05}
+h1 em{font-style:italic;color:var(--gold2)}
+h2{font-weight:500;font-size:18px}
+.dim{color:var(--dim)} .muted{color:var(--muted)}
+label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+label.campo input{padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:22px;outline:none}
+label.campo input:focus{border-color:var(--chipbd)}
+#cod{text-transform:uppercase;letter-spacing:.2em}
+.novo{max-width:720px;margin:30px auto;display:flex;flex-direction:column;gap:18px}
+.novo .linha{display:grid;grid-template-columns:1fr 220px;gap:14px}
+.erro{color:var(--bad);min-height:20px}
+.lista{max-width:720px;margin:26px auto;display:flex;flex-direction:column;gap:8px}
+.lista button{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);text-align:left}
+.lista button b{flex:1;font-weight:500}
+.cab{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.cab .tit{flex:1;min-width:280px}
+.cab .acoes{display:flex;gap:10px;flex-wrap:wrap}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.f{position:relative;border-radius:14px;overflow:hidden;background:#1d0d10;aspect-ratio:2/3;border:2px solid transparent;transition:border-color .15s,transform .15s}
+.f img{width:100%;height:100%;object-fit:cover;display:block}
+.f .n{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.6);font-size:12px}
+.f .st{position:absolute;bottom:8px;left:8px;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:var(--muted)}
+.f .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);opacity:0}
+.f:hover .x{opacity:1}
+.f .esp{display:flex;align-items:center;justify-content:center;height:100%;color:var(--dim);font-size:13px}
+.f.novo-in{animation:entra .5s}
+@keyframes entra{from{transform:scale(.9);opacity:0}}
+.aviso{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:var(--chipbg);border:1px solid var(--chipbd);color:var(--gold2);margin-bottom:18px}
+.aviso.bad{background:rgba(255,123,110,.1);border-color:rgba(255,123,110,.4);color:#ffc2bb}
+/* escolha */
+#esc{position:fixed;inset:0;z-index:20;background:#0c0607;display:none;flex-direction:column}
+#esc.on{display:flex}
+#esc .barra{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#esc .barra .tit{flex:1;font-family:var(--serif);font-size:30px}
+.seg{display:inline-flex;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{padding:10px 16px;border-radius:9px;color:var(--muted)}
+.seg button.on{background:var(--btn);color:#fff}
+#esc .conta{font-size:20px;font-weight:600;color:var(--gold2);min-width:110px;text-align:center}
+#esc .corpo{flex:1;overflow:auto;padding:18px 22px}
+#esc .grade{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#esc .f{cursor:pointer}
+#esc .f.sel{border-color:var(--gold);transform:scale(.97);box-shadow:0 0 0 4px rgba(230,192,122,.25)}
+#esc .f .ck{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-weight:700}
+#esc .f.sel .ck{background:var(--gold);border-color:var(--gold);color:#3a1a0a}
+#esc .f .lupa{position:absolute;bottom:10px;right:10px;padding:6px 10px;border-radius:99px;background:rgba(0,0,0,.6);font-size:12px}
+#big{position:fixed;inset:0;z-index:30;background:rgba(5,2,3,.96);display:none;align-items:center;justify-content:center}
+#big.on{display:flex}
+#big img{max-width:96vw;max-height:88vh;border-radius:8px}
+#big .rod{position:absolute;bottom:18px;display:flex;gap:10px}
+#big .nav{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;background:var(--glass2);font-size:26px}
+#ok{position:fixed;inset:0;z-index:40;background:rgba(12,6,7,.96);display:none;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:18px}
+#ok.on{display:flex}
+kbd{font:12px var(--sans);padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="topo">
+  <img src="/logo.svg" alt="Rizzo" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'RIZZO'}))" style="filter:invert(1)">
+  <span class="pill gold">✦ Natal</span>
+  <span class="esp"></span>
+  <span class="pill" id="pFiltro"></span>
+  <span class="pill" id="pFila"></span>
+  <span class="pill" id="pNet"><i></i><span></span></span>
+  <a class="pill" href="/cartoes" target="_blank" style="text-decoration:none">🎟 Cartões</a>
+  <button class="pill" id="pCam" title="Abrir pasta da câmera">📁 Pasta da câmera</button>
+</div>
+<main id="app"></main>
+
+<div id="esc">
+  <div class="barra">
+    <div class="tit" id="escTit">Escolha das fotos</div>
+    <div class="seg" id="pac"><button data-p="1">Pacote 1 foto</button><button data-p="4">Pacote 4 fotos</button><button data-p="0">Outro</button></div>
+    <div class="conta" id="conta"></div>
+    <button class="btn sec" id="escCancel">Voltar</button>
+    <button class="btn" id="escOk">Confirmar escolha</button>
+  </div>
+  <div class="corpo"><div class="grade" id="escGrade"></div></div>
+</div>
+<div id="big"><button class="nav" style="left:16px" id="bigAnt">‹</button><img id="bigImg"><button class="nav" style="right:16px" id="bigProx">›</button>
+  <div class="rod"><button class="btn" id="bigSel">Escolher esta</button><button class="btn sec" id="bigFechar">Fechar</button></div></div>
+<div id="ok"><h1>Pronto! <em>Galeria liberada.</em></h1><p class="muted" id="okTxt"></p><button class="btn gr" id="okProx">Próximo cliente →</button><button class="btn sec" id="okFechar">Voltar ao ensaio</button></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const post = async (u, b = {}) => { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json(); if (j.erro) throw new Error(j.erro); return j; };
+let E = null, telaAtual = '', vistos = new Set();
+
+async function atualizar() {
+  try { E = await (await fetch('/api/estado')).json(); } catch { $('#pNet span').textContent = 'App fechado?'; return; }
+  $('#pFiltro').textContent = '🎨 ' + E.filtro;
+  $('#pFila').textContent = E.processando ? `Editando ${E.processando}…` : (E.fila ? `↑ ${E.fila} para enviar` : '✓ Tudo enviado');
+  $('#pNet').className = 'pill ' + (!E.temToken ? 'bad' : E.online ? 'ok' : 'bad');
+  $('#pNet span').textContent = !E.temToken ? 'Sem token' : E.online ? 'Online' : 'Sem internet';
+  render();
+}
+setInterval(atualizar, 1000);
+$('#pCam').onclick = () => post('/api/abrir-pasta', { camera: true });
+
+function render() {
+  const a = E.ativa;
+  const chave = a ? 'a' + a.id : 'novo';
+  if (chave !== telaAtual) { telaAtual = chave; a ? telaEnsaio(true) : telaNovo(); }
+  else if (a) telaEnsaio(false);
+  else { const l = $('#listaS'); if (l) l.innerHTML = listaHtml(); const w = $('#espN'); if (w) w.textContent = E.espera; }
+}
+
+/* ---- Novo ensaio ---- */
+function listaHtml() {
+  return E.sessoes.slice(0, 12).map((s) => `<button onclick="abrir('${s.id}')"><b>${esc(s.nome)}</b><span class="dim">${esc(s.codigo || 'sem cartão')} · ${s.n} fotos</span>${s.finalizado ? `<span class="pill gold">${s.escolhidas} escolhida(s)</span>` : '<span class="pill">em aberto</span>'}</button>`).join('');
+}
+function telaNovo() {
+  $('#app').innerHTML = `
+  <form class="novo cartao" id="fNovo">
+    <h1>Novo <em>ensaio</em></h1>
+    <div class="linha">
+      <label class="campo">Nome do cliente / família<input id="nome" autocomplete="off" placeholder="Família Silva" required></label>
+      <label class="campo">Código do cartão<input id="cod" autocomplete="off" maxlength="8" placeholder="ABC123"></label>
+    </div>
+    <div class="erro" id="err"></div>
+    <button class="btn gr" type="submit" id="bComecar">Começar ensaio</button>
+    <p class="dim" style="font-size:13px">Depois de começar, todas as fotos que chegarem da câmera vão direto para este cliente. <kbd>Enter</kbd> começa.</p>
+  </form>
+  ${E.espera ? `<div class="aviso" style="max-width:720px;margin:0 auto">📷 <b><span id="espN">${E.espera}</span> foto(s)</b> chegaram sem ensaio aberto. Elas entram no próximo ensaio que você começar, se quiser.</div>` : ''}
+  <div class="lista" id="listaS">${listaHtml()}</div>`;
+  const n = $('#nome'), c = $('#cod');
+  n.oninput = () => { $('#bComecar').textContent = n.value.trim() ? `Começar ensaio de ${n.value.trim()}` : 'Começar ensaio'; };
+  setTimeout(() => n.focus(), 50);
+  $('#fNovo').onsubmit = async (e) => {
+    e.preventDefault(); $('#err').textContent = ''; $('#bComecar').disabled = true;
+    try {
+      await post('/api/novo', { nome: n.value, codigo: c.value });
+      if (E.espera && confirm(`Há ${E.espera} foto(s) esperando sem cliente. Colocar neste ensaio?`)) await post('/api/espera', { acao: 'usar' });
+      telaAtual = ''; atualizar();
+    } catch (er) { $('#err').textContent = er.message; $('#bComecar').disabled = false; }
+  };
+}
+async function abrir(id) { await post('/api/abrir', { id }); telaAtual = ''; atualizar(); }
+
+/* ---- Ensaio ativo ---- */
+function telaEnsaio(primeira) {
+  const a = E.ativa;
+  if (primeira) {
+    $('#app').innerHTML = `
+    <div class="cab">
+      <div class="tit"><div class="dim" style="font-size:13px;letter-spacing:.12em;text-transform:uppercase">Ensaio em andamento</div>
+        <h1 id="aNome"></h1><div class="muted" id="aInfo"></div></div>
+      <div class="acoes">
+        <button class="btn sec" id="bPasta">📁 Pasta</button>
+        <button class="btn" id="bEsc">✦ Escolher fotos</button>
+        <button class="btn gr sec" id="bProx">Próximo cliente →</button>
+      </div>
+    </div>
+    <div id="avisos"></div>
+    <div class="grade" id="grade"></div>`;
+    $('#bProx').onclick = proximo;
+    $('#bEsc').onclick = abrirEscolha;
+    $('#bPasta').onclick = () => post('/api/abrir-pasta', {});
+    vistos = new Set(a.fotos.map((f) => f.id));
+  }
+  $('#aNome').innerHTML = `${esc(a.nome)} ${a.codigo ? `<em style="font-size:26px">· ${esc(a.codigo)}</em>` : ''}`;
+  const env = a.fotos.filter((f) => f.enviada).length;
+  $('#aInfo').textContent = `${a.fotos.length} foto(s) · ${env} já na galeria online` + (a.finalizado ? ` · ${a.escolhidas.length} escolhida(s)` : '');
+  let av = '';
+  if (!a.codigo) av += `<div class="aviso bad">Este ensaio está sem cartão, então as fotos ainda não vão para a internet. <input id="codTarde" placeholder="Código" style="padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);text-transform:uppercase;width:130px"><button class="btn sec" id="bCod">Ligar cartão</button></div>`;
+  if (E.espera) av += `<div class="aviso">📷 ${E.espera} foto(s) chegaram sem ensaio aberto. <button class="btn sec" onclick="post('/api/espera',{acao:'usar'})">Colocar neste ensaio</button><button class="btn sec" onclick="post('/api/espera',{acao:'descartar'})">Separar (sem cliente)</button></div>`;
+  if (!a.fotos.length) av += `<div class="aviso">Pode fotografar! As fotos aparecem aqui sozinhas assim que a câmera mandar.</div>`;
+  const avEl = $('#avisos');
+  if (avEl.dataset.h !== av) { const foco = document.activeElement && document.activeElement.id === 'codTarde' ? $('#codTarde').value : null; avEl.innerHTML = av; avEl.dataset.h = av;
+    if ($('#bCod')) $('#bCod').onclick = async () => { try { await post('/api/codigo', { codigo: $('#codTarde').value }); } catch (e) { alert(e.message); } };
+    if (foco != null && $('#codTarde')) { $('#codTarde').value = foco; $('#codTarde').focus(); } }
+  const g = $('#grade');
+  const ids = a.fotos.map((f) => f.id + f.pronta + f.enviada + a.escolhidas.includes(f.id)).join();
+  if (g.dataset.ids !== ids) {
+    g.dataset.ids = ids;
+    g.innerHTML = a.fotos.slice().reverse().map((f) => `<div class="f ${vistos.has(f.id) ? '' : 'novo-in'}">${f.pronta ? `<img src="/img/${a.id}/${f.id}/mini.jpg" loading="lazy">` : '<div class="esp">editando…</div>'}
+      <span class="n">${f.ordem}</span><span class="st">${a.escolhidas.includes(f.id) ? '✦ escolhida · ' : ''}${f.enviada ? 'online ✓' : 'enviando…'}</span>
+      <button class="x" title="Apagar foto" onclick="apagar('${f.id}')">✕</button></div>`).join('');
+    a.fotos.forEach((f) => vistos.add(f.id));
+  }
+}
+async function apagar(id) { if (confirm('Tirar esta foto do ensaio? (ela vai para a pasta "descartadas")')) await post('/api/remover', { foto: id }); }
+async function proximo() {
+  const a = E.ativa;
+  if (a && a.fotos.length && !a.finalizado && !confirm('As fotos ainda não foram escolhidas. Passar para o próximo cliente mesmo assim? (Dá para voltar depois pela lista.)')) return;
+  await post('/api/proximo'); telaAtual = ''; atualizar();
+}
+
+/* ---- Escolha ---- */
+let selec = [], pacote = 4, fotosEsc = [], bigI = -1;
+function abrirEscolha() {
+  const a = E.ativa; fotosEsc = a.fotos.filter((f) => f.pronta);
+  if (!fotosEsc.length) return alert('Ainda não há fotos prontas.');
+  selec = a.escolhidas.slice(); pacote = a.pacote || (selec.length && selec.length !== 4 ? (selec.length === 1 ? 1 : 0) : 4);
+  $('#escTit').innerHTML = `Escolha de <em>${esc(a.nome)}</em>`;
+  $('#escGrade').innerHTML = fotosEsc.map((f, i) => `<div class="f" data-id="${f.id}"><img src="/img/${a.id}/${f.id}/mini.jpg"><span class="n">${f.ordem}</span><span class="ck"></span><button class="lupa" data-i="${i}">🔍 ampliar</button></div>`).join('');
+  $('#escGrade').querySelectorAll('.f').forEach((el) => el.onclick = (e) => { if (e.target.closest('.lupa')) { verGrande(+e.target.dataset.i); return; } alternar(el.dataset.id); });
+  pintarEsc(); $('#esc').classList.add('on');
+}
+function limite() { return pacote || Infinity; }
+function alternar(id) {
+  const i = selec.indexOf(id);
+  if (i >= 0) selec.splice(i, 1);
+  else { if (selec.length >= limite()) { if (limite() === 1) selec = []; else { flash(); return; } } selec.push(id); }
+  pintarEsc();
+}
+function flash() { const c = $('#conta'); c.style.color = '#ff7b6e'; setTimeout(() => c.style.color = '', 600); }
+function pintarEsc() {
+  $('#escGrade').querySelectorAll('.f').forEach((el) => { const k = selec.indexOf(el.dataset.id); el.classList.toggle('sel', k >= 0); $('.ck', el).textContent = k >= 0 ? k + 1 : ''; });
+  $('#pac').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.p === pacote));
+  $('#conta').textContent = pacote ? `${selec.length} de ${pacote}` : `${selec.length} escolhida(s)`;
+  $('#escOk').disabled = !selec.length || (pacote && selec.length !== pacote);
+  if ($('#big').classList.contains('on')) $('#bigSel').textContent = selec.includes(fotosEsc[bigI].id) ? '✓ Escolhida (tirar)' : 'Escolher esta';
+}
+$('#pac').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; pacote = +b.dataset.p; if (pacote && selec.length > pacote) selec = selec.slice(0, pacote); pintarEsc(); };
+$('#escCancel').onclick = () => $('#esc').classList.remove('on');
+$('#escOk').onclick = async () => {
+  await post('/api/escolher', { escolhidas: selec, pacote: pacote || selec.length });
+  $('#esc').classList.remove('on');
+  const a = E.ativa;
+  $('#okTxt').innerHTML = a.codigo ? `As ${selec.length} foto(s) escolhidas vão para a galeria do cartão <b>${esc(a.codigo)}</b> sem marca d'água.<br>As outras ficam com a marca Rizzo.` : 'Ligue um cartão a este ensaio para as fotos irem para a galeria online.';
+  $('#ok').classList.add('on');
+};
+$('#okProx').onclick = async () => { $('#ok').classList.remove('on'); await post('/api/proximo'); telaAtual = ''; atualizar(); };
+$('#okFechar').onclick = () => $('#ok').classList.remove('on');
+function verGrande(i) { bigI = (i + fotosEsc.length) % fotosEsc.length; $('#bigImg').src = `/img/${E.ativa.id}/${fotosEsc[bigI].id}/web.jpg`; $('#big').classList.add('on'); pintarEsc(); }
+$('#bigAnt').onclick = () => verGrande(bigI - 1);
+$('#bigProx').onclick = () => verGrande(bigI + 1);
+$('#bigFechar').onclick = () => $('#big').classList.remove('on');
+$('#bigSel').onclick = () => alternar(fotosEsc[bigI].id);
+addEventListener('keydown', (e) => {
+  if ($('#big').classList.contains('on')) { if (e.key === 'ArrowLeft') verGrande(bigI - 1); if (e.key === 'ArrowRight') verGrande(bigI + 1); if (e.key === 'Escape') $('#big').classList.remove('on'); if (e.key === ' ') { e.preventDefault(); alternar(fotosEsc[bigI].id); } }
+});
+atualizar();
+</script>
+</body>
+</html>

@@ -90,6 +90,10 @@ button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;backgro
 #vagas .cheia{border:2px solid #f6f0e2}#vagas .vez{border-color:var(--gold)}
 #vagas canvas{width:100%;height:100%;display:block}
 #camera .row{justify-content:center}
+#auto{order:4}#tempo{order:5}#vagas button{max-width:96px}
+#antes{display:grid;gap:10px;justify-items:center;width:min(100%,340px)}
+#tirar{width:100%;min-height:60px;font-size:20px}#galeria{min-height:44px;padding:9px 20px;font-size:15px}
+#virar{position:absolute;z-index:2;right:10px;bottom:10px;padding:0 16px;border-radius:99px;background:#0c1a11cc;color:#f6f0e2;font-size:14px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
 .seg button{padding:0 16px;min-width:46px;color:var(--soft)}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -162,14 +166,14 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
 
 <section id="camera" class="tela">
   <h2 tabindex="-1" id="camTit">Cabe <em>todo mundo?</em></h2>
-  <div id="visor"><video playsinline muted autoplay class="esp"></video><p id="aviso">Permita o uso da câmera para começar.</p><div id="conta" aria-live="assertive"></div><div id="flash"></div></div>
-  <p id="auto" hidden>Toque em Começar e só faça as poses: as fotos saem sozinhas.</p>
+  <div id="visor"><video playsinline muted autoplay class="esp"></video><p id="aviso">Permita o uso da câmera para começar.</p><div id="conta" aria-live="assertive"></div><div id="flash"></div><button id="virar">Virar câmera</button></div>
+  <p id="auto" hidden>Toque em Tirar foto e só faça as poses: as fotos saem sozinhas.</p>
   <div id="vagas"></div>
-  <div class="row" id="antes">
-    <button class="btn main" id="tirar">Começar</button>
-    <button class="btn" id="virar">Virar câmera</button>
-    <label class="btn" for="arq" id="galeria" tabindex="0">Usar fotos do aparelho</label>
+  <div id="antes">
+    <button class="btn main" id="tirar">Tirar foto</button>
+    <label class="btn" for="arq" id="galeria" tabindex="0">Escolher da galeria</label>
     <input type="file" id="arq" accept="image/*" multiple hidden>
+    <input type="file" id="arqCam" accept="image/*" capture="user" hidden>
   </div>
   <div class="row" id="tempo"><span>Tempo entre as fotos</span><div class="seg"><button data-s="3" aria-pressed="true">3 s</button><button data-s="5" aria-pressed="false">5 s</button><button data-s="10" aria-pressed="false">10 s</button></div></div>
   <div class="row" id="depois" hidden><button class="btn main" id="personalizar">Personalizar a tirinha</button><button class="btn" id="todas">Refazer todas</button></div>
@@ -310,23 +314,23 @@ $('#qtd').onclick=e=>{const b=e.target.closest('button');if(!b)return;N=+b.datas
 $('#entrar').onclick=()=>{audio();fotos=Array(N).fill(null);abrirCamera()};
 function abrirCamera(){ir('camera');vagas();ligar()}
 function desligar(){fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;video.srcObject=null}
-let pedido=0;
+let pedido=0,falhou=false;const toque=matchMedia('(pointer:coarse)').matches;
 async function ligar(){
-  desligar();const meu=++pedido;$('#aviso').hidden=false;$('#aviso').textContent='Permita o uso da câmera para começar.';botoes();
+  desligar();falhou=false;const meu=++pedido;$('#aviso').hidden=false;$('#aviso').textContent='Permita o uso da câmera para começar.';botoes();
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw 0;
     const f=await navigator.mediaDevices.getUserMedia({video:{facingMode:lado,width:{ideal:1280},height:{ideal:960}},audio:false});
     if(meu!==pedido||!$('#camera').classList.contains('on')){f.getTracks().forEach(t=>t.stop());return}
     fluxo=f;video.srcObject=f;video.classList.toggle('esp',lado==='user');await video.play().catch(()=>{});$('#aviso').hidden=true;if(comecou&&musica.paused)tocar();
-  }catch(e){if(meu!==pedido)return;$('#aviso').textContent=(emClaude?'A câmera ao vivo não abriu aqui. Abra este link no Safari ou no Chrome para as fotos saírem sozinhas. ':'A câmera não abriu. Permita o acesso nas configurações do navegador e entre de novo. ')+'Ou toque em “Usar fotos do aparelho”.'}
+  }catch(e){if(meu!==pedido)return;falhou=true;$('#aviso').textContent=(emClaude?'A câmera ao vivo não abre aqui dentro. ':'A câmera ao vivo não abriu. Para as fotos saírem sozinhas, permita a câmera no navegador e entre de novo. ')+(toque?'Você também pode tirar uma foto por vez no botão abaixo.':'Escolha fotos da galeria.')}
   botoes();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#camera').classList.contains('on')&&!ocupada&&fluxo?.getVideoTracks()[0]?.readyState!=='live')ligar()});
 function botoes(){
   const cheio=fotos.length&&fotos.every(Boolean)&&alvo===null;
   $('#antes').hidden=cheio||ocupada;$('#tempo').hidden=cheio||ocupada||!fluxo;$('#depois').hidden=!cheio;
-  $('#auto').hidden=cheio||ocupada||!fluxo||alvo!==null;$('#tirar').hidden=$('#virar').hidden=!fluxo;$('#galeria').classList.toggle('main',!fluxo);
-  $('#tirar').textContent=alvo!==null?'Refazer a foto '+(alvo+1):'Começar';
+  $('#auto').hidden=cheio||ocupada||!fluxo||alvo!==null;$('#virar').hidden=!fluxo||ocupada||cheio;$('#tirar').disabled=!fluxo&&!falhou;$('#tirar').hidden=falhou&&!toque;
+  $('#tirar').textContent=alvo!==null?'Refazer a foto '+(alvo+1):'Tirar foto';
   $('#camTit').innerHTML=cheio?'Gostou <em>das poses?</em>':'Cabe <em>todo mundo?</em>';
 }
 function vagas(vez=-1){
@@ -337,7 +341,7 @@ function vagas(vez=-1){
 }
 function recorte(src,w,h,esp){const c=document.createElement('canvas');c.width=1040;c.height=780;const x=c.getContext('2d'),e=Math.max(1040/w,780/h);if(esp){x.translate(1040,0);x.scale(-1,1)}x.drawImage(src,(1040-w*e)/2,(780-h*e)/2,w*e,h*e);return c}
 $('#tirar').onclick=async()=>{
-  if(ocupada||!fluxo)return;audio();ocupada=true;botoes();
+  if(ocupada)return;if(!fluxo){if(falhou)$('#arqCam').click();return}audio();ocupada=true;botoes();
   $('#visor').scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'});
   const lista=alvo!==null?[alvo]:fotos.map((f,i)=>f?-1:i).filter(i=>i>=0);alvo=null;
   for(const i of lista){vagas(i);
@@ -351,7 +355,7 @@ $('#tirar').onclick=async()=>{
 $('#virar').onclick=()=>{lado=lado==='user'?'environment':'user';ligar()};
 $('#tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;seg=+b.dataset.s;$$('#tempo button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('#galeria').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#arq').click()}};
-$('#arq').onchange=async e=>{
+$('#arq').onchange=$('#arqCam').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';let ruim=0;
   for(const f of fs){const i=alvo!==null?alvo:fotos.indexOf(null);if(i<0)break;
     const u=URL.createObjectURL(f),im=new Image();im.src=u;
@@ -520,14 +524,19 @@ $('#imprimir').hidden=emClaude;
 $('#pronto').onclick=()=>{sel=-1;desenha(grande,2,false);for(const k in memo)if(k.endsWith('|'+LF*2))delete memo[k];$('#final').src=grande.toDataURL('image/jpeg',.93);$('#final').alt='Sua tirinha de Natal pronta';$('#msg').textContent='';ir('fim');sinos()};
 $('#voltar').onclick=()=>{ir('editor');sinc()};
 $('#novas').onclick=()=>{fotos=[];alvo=null;memo={};E=padrao();passado=[];futuro=[];ir('escolha')};
+const iphone=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+if(iphone||toque){$('#salvar').textContent='Salvar na galeria';$('#story').textContent='Salvar story na galeria'}
+if(iphone&&!emClaude&&navigator.canShare)$('#segure').textContent='Toque em “Salvar na galeria” e depois em “Salvar Imagem”: ela vai direto para o app Fotos.';
+else if(!iphone&&!toque)$('#segure').textContent='Salve a imagem ou imprima duas tirinhas em uma folha 10 x 15.';
 async function entrega(cv,nome){
   const m=$('#msg');m.textContent='';const url=cv.toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const blob=new Blob([u8],{type:'image/jpeg'});
-  const segurar=()=>{$('#final').src=url;m.textContent='Segure a imagem para salvar na galeria.'};
+  const segurar=()=>{$('#final').src=url;m.textContent='Segure o dedo na imagem e escolha “Salvar em Fotos” ou “Salvar imagem”.';$('#final').scrollIntoView({block:'start',behavior:calmo?'auto':'smooth'})};
   if(emClaude){if(!baixar)return segurar();try{await baixar.save({filename:nome,data:blob});m.textContent='Imagem salva.'}catch{segurar()}return}
   const arq=new File([blob],nome,{type:'image/jpeg'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[arq]})){try{await navigator.share({files:[arq]})}catch(e){if(e.name!=='AbortError')segurar()}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);m.textContent='Imagem baixada.'}
+  /* iPhone: só a folha de compartilhar leva ao app Fotos; um download comum cairia no app Arquivos. Android: o download já aparece na galeria. */
+  if(iphone){if(!navigator.canShare?.({files:[arq]}))return segurar();try{await navigator.share({files:[arq]})}catch(e){if(e.name!=='AbortError')segurar()}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);m.textContent=toque?'Imagem salva. Ela aparece na sua galeria, na pasta Download.':'Imagem baixada.'}
 $('#salvar').onclick=()=>{$('#final').src=grande.toDataURL('image/jpeg',.93);entrega(grande,'tirinha-natal-rizzo.jpg')};
 $('#story').onclick=()=>{
   const s=document.createElement('canvas');s.width=1080;s.height=1920;const c=s.getContext('2d'),r=sorteio(12);

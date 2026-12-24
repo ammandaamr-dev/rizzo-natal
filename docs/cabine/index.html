@@ -138,6 +138,11 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
 #fim .acoes{display:grid;gap:10px;justify-items:stretch}
 @media(max-width:760px){#fim{flex-direction:column}#fim .txt{text-align:center;order:-1;width:100%}#fim img{max-width:62vw;max-height:none}#fim .row{justify-content:center}}
 #marque{font:italic 400 25px/1.2 var(--serif);color:var(--ink)}#marque a{display:block;font:600 16px/1.3 Figtree,sans-serif;color:var(--gold);padding:8px 0 2px}
+#telaStory{align-items:center;justify-content:center;gap:clamp(24px,7vw,110px)}
+#previaStory{height:min(80vh,760px);aspect-ratio:9/16;border-radius:18px;box-shadow:0 0 0 1px #ffffff2e,0 18px 50px #000a}
+#telaStory .txt{display:grid;gap:18px;max-width:440px}
+#fundos{grid-template-columns:repeat(5,minmax(0,1fr))}#fundos canvas{aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #ffffff38}
+@media(max-width:760px){#telaStory{flex-direction:column;justify-content:flex-start;gap:14px;padding-top:62px}#previaStory{height:44vh}#telaStory .txt{width:100%;gap:12px;text-align:center}#telaStory h2{font-size:32px}#fundos{gap:4px}#fundos button{padding:4px 2px;font-size:13px;gap:4px}#fundos canvas{width:46px}}
 #folha{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.floco{display:none}}
 @page{size:100mm 150mm;margin:0}
@@ -209,9 +214,17 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
   <div class="txt"><h2 tabindex="-1">Sua tirinha <em>está pronta</em></h2>
     <p id="segure">No celular, você também pode segurar a imagem para salvar na galeria.</p>
     <p id="marque">Não esqueça de marcar a Rizzo<a href="https://www.instagram.com/rizzofotografia_/" target="_blank" rel="noopener">@rizzofotografia_</a></p>
-    <div class="acoes"><button class="btn main" id="salvar">Salvar a tirinha</button><button class="btn" id="story">Salvar para story</button><button class="btn" id="imprimir">Imprimir</button></div>
+    <div class="acoes"><button class="btn main" id="salvar">Salvar a tirinha</button><button class="btn" id="story">Fazer um story</button><button class="btn" id="imprimir">Imprimir</button></div>
     <p id="msg" role="status"></p>
     <div class="row"><button class="link" id="voltar">Voltar a editar</button><button class="link" id="novas">Tirar novas fotos</button></div></div>
+</section>
+<section id="telaStory" class="tela">
+  <img id="previaStory" alt="Prévia do seu story">
+  <div class="txt"><h2 tabindex="-1">Escolha o fundo <em>do story</em></h2>
+    <div class="grade" id="fundos"></div>
+    <button class="btn main" id="salvarStory">Salvar story</button>
+    <p id="msgStory" role="status"></p>
+    <button class="link" id="voltarFim">Voltar para a tirinha</button></div>
 </section>
 <div id="cortina"><i></i><i></i><b>Prepare o sorriso</b><button id="pular">Pular</button></div>
 <div id="folha"></div>
@@ -525,25 +538,49 @@ $('#pronto').onclick=()=>{sel=-1;desenha(grande,2,false);for(const k in memo)if(
 $('#voltar').onclick=()=>{ir('editor');sinc()};
 $('#novas').onclick=()=>{fotos=[];alvo=null;memo={};E=padrao();passado=[];futuro=[];ir('escolha')};
 const iphone=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-if(iphone||toque){$('#salvar').textContent='Salvar na galeria';$('#story').textContent='Salvar story na galeria'}
+if(iphone||toque){$('#salvar').textContent='Salvar na galeria';$('#salvarStory').textContent='Salvar story na galeria'}
 if(iphone&&!emClaude&&navigator.canShare)$('#segure').textContent='Toque em “Salvar na galeria” e depois em “Salvar Imagem”: ela vai direto para o app Fotos.';
 else if(!iphone&&!toque)$('#segure').textContent='Salve a imagem ou imprima duas tirinhas em uma folha 10 x 15.';
-async function entrega(cv,nome){
-  const m=$('#msg');m.textContent='';const url=cv.toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+async function entrega(cv,nome,m=$('#msg'),img=$('#final')){
+  m.textContent='';const url=cv.toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const blob=new Blob([u8],{type:'image/jpeg'});
-  const segurar=()=>{$('#final').src=url;m.textContent='Segure o dedo na imagem e escolha “Salvar em Fotos” ou “Salvar imagem”.';$('#final').scrollIntoView({block:'start',behavior:calmo?'auto':'smooth'})};
+  const segurar=()=>{img.src=url;m.textContent='Segure o dedo na imagem e escolha “Salvar em Fotos” ou “Salvar imagem”.';img.scrollIntoView({block:'start',behavior:calmo?'auto':'smooth'})};
   if(emClaude){if(!baixar)return segurar();try{await baixar.save({filename:nome,data:blob});m.textContent='Imagem salva. Não esqueça de marcar a Rizzo!'}catch{segurar()}return}
   const arq=new File([blob],nome,{type:'image/jpeg'});
   /* iPhone: só a folha de compartilhar leva ao app Fotos; um download comum cairia no app Arquivos. Android: o download já aparece na galeria. */
   if(iphone){if(!navigator.canShare?.({files:[arq]}))return segurar();try{await navigator.share({files:[arq]});m.textContent='Prontinho! Não esqueça de marcar a Rizzo!'}catch(e){if(e.name!=='AbortError')segurar()}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);m.textContent=toque?'Imagem salva na pasta Download da galeria. Não esqueça de marcar a Rizzo!':'Imagem baixada. Não esqueça de marcar a Rizzo!'}
 $('#salvar').onclick=()=>{$('#final').src=grande.toDataURL('image/jpeg',.93);entrega(grande,'tirinha-natal-rizzo.jpg')};
+/* ---------- fundos do story (1080 x 1920) ---------- */
+const luzes=(c,cores,forca,n=46)=>{const r=sorteio(12);for(let i=0;i<n;i++){const x=r()*1080,y=r()*1920,R=10+r()*46,q=c.createRadialGradient(x,y,0,x,y,R),k=cores[i%cores.length];q.addColorStop(0,`rgba(${k},${forca})`);q.addColorStop(.75,`rgba(${k},${forca*.66})`);q.addColorStop(1,`rgba(${k},0)`);c.fillStyle=q;c.fillRect(x-R,y-R,R*2,R*2)}};
+const brilho=(c,a,b)=>{const g=c.createRadialGradient(540,960,100,540,960,1150);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,1080,1920)};
+const papel=k=>c=>{c.save();c.scale(1.8,1.8);PAPEIS[k].d(c,600,1067);c.restore()};
+const quentes=['255,205,110','255,130,110','255,240,205'];
+const FUNDOS={
+  natal:['Natalino',c=>{brilho(c,'#2a5a3d','#0c1a11');luzes(c,quentes,.42)}],
+  bordo:['Bordô',c=>brilho(c,'#7a1620','#4a090e')],
+  preto:['Preto',c=>cheio(c,1080,1920,'#0b0b0b')],
+  branco:['Branco',c=>cheio(c,1080,1920,'#ffffff')],
+  bege:['Bege',c=>cheio(c,1080,1920,'#eadfcd')],
+  brilhos:['Luzinhas',c=>{brilho(c,'#8a1c28','#3d070c');luzes(c,quentes,.5,60)}],
+  neve:['Nevando',papel('neve')],
+  azevinho:['Azevinho',papel('azevinho')],
+  xadrez:['Xadrez',papel('xadrez')],
+  bengala:['Bengala',papel('bengala')]
+};
+let fundo='natal';const storyCv=document.createElement('canvas');
+function fazStory(){
+  storyCv.width=1080;storyCv.height=1920;const c=storyCv.getContext('2d');FUNDOS[fundo][1](c);
+  const e=Math.min(1580/grande.height,680/grande.width),w=grande.width*e,h=grande.height*e;c.translate(540,960);c.rotate(-.035);
+  c.shadowColor=['branco','bege','azevinho'].includes(fundo)?'#0006':'#000a';c.shadowBlur=50;c.shadowOffsetY=20;c.drawImage(grande,-w/2,-h/2,w,h);
+  $('#previaStory').src=storyCv.toDataURL('image/jpeg',.93);
+  $$('#fundos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===fundo));
+}
 $('#story').onclick=()=>{
-  const s=document.createElement('canvas');s.width=1080;s.height=1920;const c=s.getContext('2d'),r=sorteio(12);
-  const g=c.createRadialGradient(540,960,100,540,960,1150);g.addColorStop(0,'#2a5a3d');g.addColorStop(1,'#0c1a11');c.fillStyle=g;c.fillRect(0,0,1080,1920);
-  for(let i=0;i<46;i++){const x=r()*1080,y=r()*1920,R=10+r()*46,q=c.createRadialGradient(x,y,0,x,y,R);const k=['255,205,110','255,130,110','255,240,205'][i%3];q.addColorStop(0,`rgba(${k},.42)`);q.addColorStop(.75,`rgba(${k},.28)`);q.addColorStop(1,`rgba(${k},0)`);c.fillStyle=q;c.fillRect(x-R,y-R,R*2,R*2)}
-  const e=Math.min(1580/grande.height,680/grande.width),w=grande.width*e,h=grande.height*e;c.translate(540,960);c.rotate(-.035);c.shadowColor='#000a';c.shadowBlur=50;c.shadowOffsetY=20;c.drawImage(grande,-w/2,-h/2,w,h);
-  entrega(s,'story-natal-rizzo.jpg')};
+  if(!$('#fundos').children.length)$('#fundos').append(...Object.entries(FUNDOS).map(([k,[n,d]])=>{const m=document.createElement('canvas');m.width=m.height=108;const x=m.getContext('2d');x.scale(.2,.2);x.translate(-270,-690);d(x);const b=botao(k,n,m);b.onclick=()=>{fundo=k;$('#msgStory').textContent='';fazStory()};return b}));
+  $('#msgStory').textContent='';ir('telaStory');fazStory()};
+$('#salvarStory').onclick=()=>entrega(storyCv,'story-natal-rizzo.jpg',$('#msgStory'),$('#previaStory'));
+$('#voltarFim').onclick=()=>ir('fim');
 $('#imprimir').onclick=async()=>{const u=grande.toDataURL('image/jpeg',.95);$('#folha').innerHTML=`<img src="${u}" alt=""><img src="${u}" alt="">`;await Promise.all($$('#folha img').map(i=>i.decode().catch(()=>{})));print()};
 }
 </script>

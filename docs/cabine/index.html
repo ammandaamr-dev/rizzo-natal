@@ -763,6 +763,13 @@ function espalhaFl(c){const r=sorteio(13);c.strokeStyle='#ffffffb8';for(let i=0;
 const FUNDOS=Object.assign({},...Object.values(GRUPOS)),grupoDe=k=>Object.keys(GRUPOS).find(g=>k in GRUPOS[g]);
 const CLAROS=['branco','bege','azevinho','guirlanda','boneco','rosa','lilas','menta','marmore','linho','confete','vichy','listras'];
 let fundo='natal',grupo='Natal';const storyCv=document.createElement('canvas');
+/* etiqueta de papel atrás da logo: cantos retos, trama e fibras, sombra embaixo */
+function etiqueta(c,x,y,w,h,cor){
+  c.save();c.fillStyle=cor;c.shadowColor='#0000008c';c.shadowBlur=20;c.shadowOffsetY=13;c.fillRect(x,y,w,h);c.shadowColor='#00000066';c.shadowBlur=4;c.shadowOffsetY=3;c.fillRect(x,y,w,h);c.restore();
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();const r=sorteio(88);c.lineCap='round';c.lineWidth=1.3;
+  for(let j=0,l=0;j<h+5;j+=5,l++)for(let i=l%2*5;i<w;i+=10){const v=r();c.strokeStyle=v>.5?'#ffffffd0':`rgba(96,78,52,${.1+v*.26})`;c.beginPath();c.moveTo(x+i,y+j);c.lineTo(x+i+4.5,y+j+2.6);c.stroke()}
+  for(let i=0;i<46;i++){const a=r()*TAU,l=5+r()*13,u=x+r()*w,v=y+r()*h;c.strokeStyle=r()>.5?'#ffffffb0':'rgba(96,78,52,.24)';c.lineWidth=1;c.beginPath();c.moveTo(u,v);c.lineTo(u+Math.cos(a)*l,v+Math.sin(a)*l);c.stroke()}
+  const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#ffffff40');g.addColorStop(.6,'#ffffff00');g.addColorStop(1,'#5a40201f');c.fillStyle=g;c.fillRect(x,y,w,h);c.restore()}
 function fazStory(){
   storyCv.width=1080;storyCv.height=1920;const c=storyCv.getContext('2d');FUNDOS[fundo][1](c);
   const u=N===1,e=Math.min(1580/grande.height,(u?850:680)/grande.width),w=grande.width*e,h=grande.height*e;c.save();c.translate(540,u?900:960);c.rotate(u?.008:-.035);
@@ -770,7 +777,7 @@ function fazStory(){
   if(u){c.fillStyle='#f7f6f2';cantos(c,-w/2,-h/2,w,h,16);c.fill();c.shadowColor='transparent';c.save();cantos(c,-w/2,-h/2,w,h,16);c.clip();c.drawImage(grande,-w/2,-h/2,w,h);c.restore()}else c.drawImage(grande,-w/2,-h/2,w,h);
   c.restore();
   /* logo e @ bem no fim da página */
-  if(u){const[,,ink,pl]=FUNDOS[fundo];if(pl){c.fillStyle=pl;cantos(c,410,1786,260,112,18);c.fill()}
+  if(u){const[,,ink,pl]=FUNDOS[fundo];if(pl)etiqueta(c,405,1776,270,122,pl);
     marca(c,540,1824,ink,160);if(MARCA.arroba){c.fillStyle=ink;c.font='600 22px Figtree,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MARCA.arroba,540,1873)}}
   $('#previaStory').src=storyCv.toDataURL('image/jpeg',.93);
   $$('#fundos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===fundo));

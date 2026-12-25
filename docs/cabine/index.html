@@ -122,6 +122,7 @@ body.uma #vagas button{flex:none;width:auto;max-width:none;aspect-ratio:512/716;
 label.lin{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;min-height:44px}
 input[type=range]{width:100%;accent-color:var(--gold);height:44px;margin:0}
 input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:var(--up);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+#cores{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#cores button{padding:5px 0;gap:4px;min-height:0;line-height:1.15;font-size:12px;letter-spacing:-.02em}#cores i{width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 1.5px #ffffff66}#a-data{gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1.5px solid var(--line);border-radius:99px;padding:0 15px;font-weight:500}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -196,7 +197,7 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
   <div id="palco"><canvas id="tira" aria-label="Sua tirinha. Arraste os carimbos para mudar de lugar."></canvas></div>
   <div id="painel">
     <h2 tabindex="-1">Deixe <em>com a sua cara</em></h2>
-    <div id="abas" role="tablist"><button role="tab" data-a="papel" aria-selected="true">Papel</button><button role="tab" data-a="efeito" aria-selected="false">Efeito</button><button role="tab" data-a="carimbo" aria-selected="false">Carimbo</button><button role="tab" data-a="texto" aria-selected="false">Texto</button></div>
+    <div id="abas" role="tablist"><button role="tab" data-a="papel" aria-selected="true">Papel</button><button role="tab" data-a="efeito" aria-selected="false">Efeito</button><button role="tab" data-a="carimbo" aria-selected="false">Carimbo</button><button role="tab" data-a="texto" aria-selected="false">Texto</button><button role="tab" data-a="data" aria-selected="false">Data</button></div>
     <div id="corpo">
       <div class="aba" id="a-papel"><div class="grade" id="papeis"></div></div>
       <div class="aba" id="a-efeito" hidden><div class="grade" id="efeitos"></div>
@@ -210,7 +211,10 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
         <input type="text" id="frase" maxlength="32" aria-label="Frase da tirinha" placeholder="Escreva sua frase">
         <div class="chips" id="ideias"></div>
         <div class="chips" id="letras"></div>
-        <div class="chips"><button id="verFrase">Mostrar frase</button><button id="verData">Mostrar data</button></div></div>
+        <div class="chips"><button id="verFrase">Mostrar frase</button></div></div>
+      <div class="aba" id="a-data" hidden>
+        <div class="chips" id="temData"><button data-v="1">Com data</button><button data-v="">Sem data</button></div>
+        <div class="grade" id="cores" role="group" aria-label="Cor da data"></div></div>
     </div>
     <div id="pe"><button class="link" id="desf">Desfazer</button><button class="link" id="refa">Refazer</button><button class="link" id="limpar">Limpar</button><button class="btn main" id="pronto">Pronto</button></div>
   </div>
@@ -466,6 +470,9 @@ const figs={},prontas=Promise.all(Object.entries(CARIMBOS).map(([k,[,s]])=>{cons
 
 /* ---------- letras e marca ---------- */
 const LETRAS={livro:['Livro','400','"Source Serif 4"',52],classica:['Clássica','italic 400','"Instrument Serif"',58],festa:['Festa','700','"Mountains of Christmas"',52],convite:['Convite','400','"Great Vibes"',60],bilhete:['Bilhete','600','Caveat',58]};
+/* cor da data; a automática acompanha o papel */
+const CORES={auto:['Padrão'],azul:['Azul','#2b3cc4'],preto:['Preto','#1c1c1c'],branco:['Branco','#ffffff'],vermelho:['Vermelho','#c4283a'],bordo:['Bordô','#6b0f1a'],verde:['Verde','#1f6b45'],dourado:['Dourado','#c08a1e'],rosa:['Rosa','#d9628a'],roxo:['Roxo','#6a4aa5'],marrom:['Marrom','#6b4226'],prata:['Prata','#9a9ea6']};
+const corData=p=>CORES[E.cd][1]||(p.so1?'#2b3cc4':p.ink);
 const IDEIAS=['Feliz Natal','Feliz Natal 🎄✨','Noite feliz','Boas festas','Natal em família','Ho ho ho!','Feliz Ano Novo ✨'];
 let logo=null;if(MARCA.logo){logo=new Image();logo.src=MARCA.logo}
 const fontes=Promise.all([...Object.values(LETRAS).map(l=>document.fonts.load(`${l[1]} 50px ${l[2]}`,'Feliz ção')),document.fonts.load('600 20px Figtree'),document.fonts.load('400 40px "Reenie Beanie"','0123456789/'),logo?.decode()].map(p=>Promise.resolve(p).catch(()=>{})));
@@ -477,7 +484,7 @@ function marca(c,cx,cy,ink,lw=108){
 }
 
 /* ---------- tirinha ---------- */
-const padrao=()=>({papel:N===1?'instantanea':'pinheiro',ef:N===1?'vintage':'original',luz:0,grao:0,letra:N===1?'livro':'classica',frase:N===1?'Feliz Natal 🎄✨':'Feliz Natal',vf:N!==1,vd:true,car:[],topo:44});
+const padrao=()=>({papel:N===1?'instantanea':'pinheiro',ef:N===1?'vintage':'original',luz:0,grao:0,letra:N===1?'livro':'classica',frase:N===1?'Feliz Natal 🎄✨':'Feliz Natal',vf:N!==1,vd:true,cd:'auto',car:[],topo:44});
 let E=padrao(),passado=[],futuro=[],sel=-1,memo={};
 /* medidas das fotos na tirinha: largura, altura, margem do topo, espaço entre elas e raio dos cantos */
 let LF,AF,TOPO,VAO,RAIO,FX,PE;
@@ -504,11 +511,11 @@ function desenha(cv,esc,marcaSel){
 }
 /* foto única: data à mão embaixo e frase no alto só se a pessoa quiser; a logo e o @ entram só no story */
 function textosUma(c,p,h){
-  if(p.placa){c.fillStyle=p.placa;if(TOPO>60){cantos(c,FX,14,LF,TOPO-26,10);c.fill()}cantos(c,FX,h-PE+18,LF,PE-36,10);c.fill()}
+  if(p.placa){c.fillStyle=p.placa;if(TOPO>60){cantos(c,FX,14,LF,TOPO-26,10);c.fill()}if(E.vd){cantos(c,FX,h-PE+18,LF,PE-36,10);c.fill()}}
   const m=p.placa?16:2;c.fillStyle=p.ink;c.textBaseline='middle';c.textAlign='left';
   if(E.vf&&E.frase.trim()){const[,peso,fam,tam]=LETRAS[E.letra];let s=tam*.78|0;do c.font=`${peso} ${s}px ${fam},serif`;while(c.measureText(E.frase).width>LF-2*m&&(s-=2)>16);c.fillText(E.frase,FX+m,p.placa?43:44)}
   const y=h-PE/2+(p.placa?0:2);
-  if(E.vd){c.save();c.translate(600-FX-m-2,y-6);c.rotate(-.045);c.textAlign='right';c.font='400 74px "Reenie Beanie",Caveat,cursive';c.fillStyle=p.so1?'#2b3cc4':p.ink;c.fillText(new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}),0,0);c.restore()}
+  if(E.vd){c.save();c.translate(600-FX-m-2,y-6);c.rotate(-.045);c.textAlign='right';c.font='400 74px "Reenie Beanie",Caveat,cursive';c.fillStyle=corData(p);c.fillText(new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}),0,0);c.restore()}
 }
 function textosTira(c,p,h){
   const topo=h-PE,linhas=[];
@@ -517,7 +524,7 @@ function textosTira(c,p,h){
   if(p.placa){c.fillStyle=p.placa;cantos(c,FX,topo+24,LF,PE-44,RAIO);c.fill()}
   for(const[t,a]of linhas){const m=y+a/2;c.fillStyle=p.ink;c.textAlign='center';c.textBaseline='middle';
     if(t==='f'){const[,peso,fam,tam]=LETRAS[E.letra];let s=tam;do c.font=`${peso} ${s}px ${fam},serif`;while(c.measureText(E.frase).width>420&&(s-=2)>18);c.fillText(E.frase,300,m)}
-    else if(t==='d'){c.font='500 21px Figtree,sans-serif';c.fillText(new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),300,m)}
+    else if(t==='d'){c.fillStyle=corData(p);c.font='500 21px Figtree,sans-serif';c.fillText(new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),300,m)}
     else marca(c,300,m+4,p.ink);y+=a}
   if(MARCA.arroba){c.fillStyle=p.ink;c.font='500 14px Figtree,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MARCA.arroba,300,h-(p.placa?36:24))}
 }
@@ -535,7 +542,7 @@ function sinc(){
   $$('#letras button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===E.letra));
   $$('#ideias button').forEach(b=>b.setAttribute('aria-pressed',E.vf&&b.textContent===E.frase));
   $$('#ferr [data-t]').forEach(b=>b.setAttribute('aria-pressed',E.car[sel]?.s===+b.dataset.t));
-  $('#verFrase').setAttribute('aria-pressed',E.vf);$('#verData').setAttribute('aria-pressed',E.vd);
+  $('#verFrase').setAttribute('aria-pressed',E.vf);$$('#temData button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.v===E.vd));$$('#cores button').forEach(b=>{b.setAttribute('aria-pressed',E.vd&&b.dataset.k===E.cd);if(b.dataset.k==='auto')b.firstChild.style.background=PAPEIS[E.papel].so1?'#2b3cc4':PAPEIS[E.papel].ink});
   $('#luz').value=E.luz;$('#grao').value=E.grao;if($('#frase').value!==E.frase)$('#frase').value=E.frase;
   $('#ferr').hidden=sel<0;$('#dica').hidden=sel>=0;$('#desf').disabled=!passado.length;$('#refa').disabled=!futuro.length;pinta();
 }
@@ -546,6 +553,7 @@ async function editor(){
     $('#papeis').append(...Object.entries(PAPEIS).map(([k,p])=>{const c=document.createElement('canvas');c.width=180;c.height=180;const x=c.getContext('2d');x.scale(.6,.6);p.d(x,300,300);const b=botao(k,p.nome,c);b.onclick=()=>muda(()=>E.papel=k);return b}));
     $('#carimbos').append(...Object.entries(CARIMBOS).map(([k,[n]])=>{const i=new Image();i.src=figs[k].src;i.alt='';const b=botao(k,n,i);b.onclick=()=>cola(k);return b}));
     $('#letras').append(...Object.entries(LETRAS).map(([k,l])=>{const b=botao(k,l[0]);b.style.font=`${l[1]} 21px ${l[2]},serif`;b.onclick=()=>muda(()=>{E.letra=k;E.vf=true});return b}));
+    $('#cores').append(...Object.entries(CORES).map(([k,[n,cor]])=>{const i=document.createElement('i');if(cor)i.style.background=cor;const b=botao(k,n,i);b.onclick=()=>muda(()=>{E.cd=k;E.vd=true});return b}));
     $('#ideias').append(...IDEIAS.map(t=>{const b=botao(t,t);b.onclick=()=>muda(()=>{E.frase=t;E.vf=true});return b}));
   }
   const mini=recorte(fotos[0],fotos[0].width,fotos[0].height,false,320,240);
@@ -557,10 +565,10 @@ function cola(t){
   const r=tira.getBoundingClientRect(),q=$('#palco').getBoundingClientRect(),e=600/r.width,meio=((Math.max(r.top,q.top)+Math.min(r.bottom,q.bottom))/2-r.top)*e;
   const [dx,dy]=[[150,-90],[-150,90],[160,110],[-160,-100],[0,0]][vezes++%5];
   muda(()=>{E.car.push({t,x:300+dx,y:Math.max(60,Math.min(alt()-60,meio+dy)),s:115,a:[8,-10,12,-6,0][vezes%5]});sel=E.car.length-1})}
-$('#abas').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#abas button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.aba').forEach(a=>a.hidden=a.id!=='a-'+b.dataset.a);$('#corpo').scrollTop=0;if(b.dataset.a!=='carimbo'){sel=-1;sinc()}};
+$('#abas').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#abas button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.aba').forEach(a=>a.hidden=a.id!=='a-'+b.dataset.a);$('#corpo').scrollTop=0;{const a=b.dataset.a,q=$('#palco');if(a==='data'||a==='texto')q.scrollTop=a==='texto'&&N===1?0:q.scrollHeight} /* mostra a parte que está sendo mudada */if(b.dataset.a!=='carimbo'){sel=-1;sinc()}};
 for(const id of['luz','grao']){const i=$('#'+id);let antes=null;i.oninput=()=>{if(antes===null){antes=1;guarda()}E[id]=+i.value;$('#desf').disabled=false;pinta()};i.onchange=()=>{antes=null;sinc()}}
 {let antes=null;const i=$('#frase');i.oninput=()=>{if(antes===null){antes=1;guarda()}E.frase=i.value;E.vf=true;sinc()};i.onblur=()=>antes=null;i.onkeydown=e=>{if(e.key==='Enter')i.blur()}}
-$('#verFrase').onclick=()=>muda(()=>E.vf=!E.vf);$('#verData').onclick=()=>muda(()=>E.vd=!E.vd);
+$('#verFrase').onclick=()=>muda(()=>E.vf=!E.vf);$('#temData').onclick=e=>{const b=e.target.closest('button');if(b&&!!b.dataset.v!==E.vd)muda(()=>E.vd=!E.vd)};
 $('#ferr').onclick=e=>{const b=e.target.closest('button'),k=E.car[sel];if(!b||!k)return;muda(()=>{if(b.dataset.t)k.s=+b.dataset.t;else if(b.dataset.g)k.a+=+b.dataset.g;else{E.car.splice(sel,1);sel=-1}})};
 $('#desf').onclick=()=>{if(passado.length){futuro.push(JSON.stringify(E));E=JSON.parse(passado.pop());sinc()}};
 $('#refa').onclick=()=>{if(futuro.length){passado.push(JSON.stringify(E));E=JSON.parse(futuro.pop());sinc()}};

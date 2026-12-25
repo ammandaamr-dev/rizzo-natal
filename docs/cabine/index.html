@@ -474,20 +474,23 @@ function marca(c,cx,cy,ink,lw=108){
 }
 
 /* ---------- tirinha ---------- */
-const padrao=()=>({papel:N===1?'instantanea':'pinheiro',ef:N===1?'vintage':'original',luz:0,grao:0,letra:N===1?'livro':'classica',frase:N===1?'Feliz Natal 🎄✨':'Feliz Natal',vf:true,vd:true,car:[]});
+const padrao=()=>({papel:N===1?'instantanea':'pinheiro',ef:N===1?'vintage':'original',luz:0,grao:0,letra:N===1?'livro':'classica',frase:N===1?'Feliz Natal 🎄✨':'Feliz Natal',vf:N!==1,vd:true,car:[],topo:44});
 let E=padrao(),passado=[],futuro=[],sel=-1,memo={};
 /* medidas das fotos na tirinha: largura, altura, margem do topo, espaço entre elas e raio dos cantos */
 let LF,AF,TOPO,VAO,RAIO,FX,PE;
 function medidas(){
-  const u=N===1;[LF,AF,TOPO,VAO,RAIO,PE]=u?[512,716,80,0,5,176]:[450,338,66,30,16,248];FX=(600-LF)/2;
+  const u=N===1;[LF,AF,TOPO,VAO,RAIO,PE]=u?[512,716,44,0,5,176]:[450,338,66,30,16,248];FX=(600-LF)/2;
   document.body.classList.toggle('uma',u);
   $('#auto').textContent=u?'Toque em Tirar foto e faça a pose: a foto sai sozinha.':'Toque em Tirar foto e só faça as poses: as fotos saem sozinhas.';
   $('#tempoTxt').textContent=u?'Contagem':'Tempo entre as fotos';$('#personalizar').textContent=u?'Personalizar a foto':'Personalizar a tirinha';$('#todas').textContent=u?'Tirar outra':'Refazer todas';
   $('#fimTit').textContent=u?'Sua foto':'Sua tirinha';if(!iphone&&!toque){$('#salvar').textContent=u?'Salvar a foto':'Salvar a tirinha';$('#segure').textContent=`Salve a imagem ou imprima ${u?'quatro fotos':'duas tirinhas'} em uma folha 10 x 15.`}
 }
+/* foto única: a margem de cima só cresce quando há frase, e os carimbos acompanham a foto */
+function ajustaTopo(){if(N!==1||!E)return;TOPO=E.vf&&E.frase.trim()?80:44;const d=TOPO-E.topo;if(d){E.car.forEach(k=>k.y+=d);E.topo=TOPO}}
 const alt=()=>TOPO+fotos.length*AF+(fotos.length-1)*VAO+PE;
 function cantos(c,x,y,w,h,q){c.beginPath();c.moveTo(x+q,y);c.arcTo(x+w,y,x+w,y+h,q);c.arcTo(x+w,y+h,x,y+h,q);c.arcTo(x,y+h,x,y,q);c.arcTo(x,y,x+w,y,q);c.closePath()}
 function desenha(cv,esc,marcaSel){
+  ajustaTopo();
   const h=alt();cv.width=600*esc;cv.height=h*esc;const c=cv.getContext('2d');c.scale(esc,esc);
   const p=PAPEIS[E.papel];const u=fotos.length===1;livre=PE;livreTopo=u?TOPO-6:0;p.d(c,600,h);livre=livreTopo=0;
   fotos.forEach((f,i)=>{const y=TOPO+i*(AF+VAO),w=LF*esc|0,k=[i,w,E.ef,E.luz,E.grao].join();
@@ -496,9 +499,9 @@ function desenha(cv,esc,marcaSel){
   if(u)textosUma(c,p,h);else textosTira(c,p,h);
   carimba(c,marcaSel);
 }
-/* foto única: frase no alto e data à mão embaixo; a logo e o @ entram só no story */
+/* foto única: data à mão embaixo e frase no alto só se a pessoa quiser; a logo e o @ entram só no story */
 function textosUma(c,p,h){
-  if(p.placa){c.fillStyle=p.placa;cantos(c,FX,14,LF,TOPO-26,10);c.fill();cantos(c,FX,h-PE+18,LF,PE-36,10);c.fill()}
+  if(p.placa){c.fillStyle=p.placa;if(TOPO>60){cantos(c,FX,14,LF,TOPO-26,10);c.fill()}cantos(c,FX,h-PE+18,LF,PE-36,10);c.fill()}
   const m=p.placa?16:2;c.fillStyle=p.ink;c.textBaseline='middle';c.textAlign='left';
   if(E.vf&&E.frase.trim()){const[,peso,fam,tam]=LETRAS[E.letra];let s=tam*.78|0;do c.font=`${peso} ${s}px ${fam},serif`;while(c.measureText(E.frase).width>LF-2*m&&(s-=2)>16);c.fillText(E.frase,FX+m,p.placa?43:44)}
   const y=h-PE/2+(p.placa?0:2);
@@ -527,7 +530,7 @@ function sinc(){
   $$('#papeis button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===E.papel);b.hidden=!!PAPEIS[b.dataset.k].so1&&N!==1});
   $$('#efeitos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===E.ef));
   $$('#letras button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===E.letra));
-  $$('#ideias button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===E.frase));
+  $$('#ideias button').forEach(b=>b.setAttribute('aria-pressed',E.vf&&b.textContent===E.frase));
   $$('#ferr [data-t]').forEach(b=>b.setAttribute('aria-pressed',E.car[sel]?.s===+b.dataset.t));
   $('#verFrase').setAttribute('aria-pressed',E.vf);$('#verData').setAttribute('aria-pressed',E.vd);
   $('#luz').value=E.luz;$('#grao').value=E.grao;if($('#frase').value!==E.frase)$('#frase').value=E.frase;

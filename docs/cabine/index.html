@@ -137,6 +137,7 @@ body.uma #vagas button{flex:none;width:auto;max-width:none;aspect-ratio:512/716;
 .grade button{padding:5px;border-radius:10px;border:2px solid transparent;font-size:13px;font-weight:500;display:grid;gap:6px;justify-items:center;align-content:start}
 .grade canvas,.grade img{width:100%;border-radius:6px;display:block}
 .grade img{padding:4px;background:var(--up)}
+#papeis{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px}#papeis button{font-size:12px;letter-spacing:-.02em;padding:4px 2px;gap:4px;min-width:0}
 .grade [aria-pressed=true]{border-color:var(--gold)}
 label.lin{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;min-height:44px}
 input[type=range]{width:100%;accent-color:var(--gold);height:44px;margin:0}
@@ -240,7 +241,7 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
     <h2 tabindex="-1">Deixe <em>com a sua cara</em></h2>
     <div id="abas" role="tablist"><button role="tab" data-a="papel" aria-selected="true">Papel</button><button role="tab" data-a="efeito" aria-selected="false">Efeito</button><button role="tab" data-a="carimbo" aria-selected="false">Carimbo</button><button role="tab" data-a="texto" aria-selected="false">Texto</button><button role="tab" data-a="data" aria-selected="false">Data</button></div>
     <div id="corpo">
-      <div class="aba" id="a-papel"><p class="dica"><b>Toque em um papel</b> para trocar a moldura.</p><div class="grade" id="papeis"></div></div>
+      <div class="aba" id="a-papel"><p class="dica"><b>Toque em um papel</b> para ver sua foto nele.</p><div class="grade" id="papeis"></div></div>
       <div class="aba" id="a-efeito" hidden><p class="dica"><b>Toque em um efeito</b> para mudar as cores.</p><div class="grade" id="efeitos"></div>
         <p class="dica"><b>Arraste:</b> Luz clareia ou escurece, Grão dá textura de filme.</p>
         <label class="lin" for="luz">Luz<input type="range" id="luz" min="-40" max="40" value="0"></label>
@@ -292,7 +293,7 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);backgr
     <ol>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="7" width="7" height="10" rx="1.5"/><path d="M4 9h7M4 15h7"/></svg><div><h3>Escolha o formato</h3><p>1 foto no estilo instantânea, ou tirinha com 3 ou 4 fotos. Depois toque em Abrir a câmera.</p></div></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><div><h3>Tire as fotos</h3><p>Permita a câmera e toque em Tirar foto uma vez. As fotos saem sozinhas. Você também pode usar fotos da galeria, virar a câmera e mudar a contagem para 3, 5 ou 10 segundos.</p></div></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3M5 4v4M3 6h4M19 15v4M17 17h4"/></svg><div><h3>Deixe com a sua cara</h3><dl><dt>Papel</dt><dd>troca a moldura.</dd><dt>Efeito</dt><dd>muda as cores, a luz e a textura.</dd><dt>Carimbo</dt><dd>cola enfeites. Arraste para mover.</dd><dt>Texto</dt><dd>coloca uma frase e muda a letra.</dd><dt>Data</dt><dd>liga, desliga e muda a cor.</dd></dl><p style="margin-top:8px">Desfazer volta um passo. Limpar tira tudo e recomeça.</p></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3M5 4v4M3 6h4M19 15v4M17 17h4"/></svg><div><h3>Deixe com a sua cara</h3><dl><dt>Papel</dt><dd>troca o papel da foto, com textura de verdade.</dd><dt>Efeito</dt><dd>muda as cores, a luz e a textura.</dd><dt>Carimbo</dt><dd>cola enfeites. Arraste para mover.</dd><dt>Texto</dt><dd>coloca uma frase e muda a letra.</dd><dt>Data</dt><dd>liga, desliga e muda a cor.</dd></dl><p style="margin-top:8px">Desfazer volta um passo. Limpar tira tudo e recomeça.</p></div></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M3.5 18l5.5-5 3.5 3 4-4.5 4.5 4.5"/></svg><div><h3>Escolha o fundo</h3><p>Abra as abas Retrô, Luz, Tecido, Estrelas e Cores e toque em um fundo. Ele já fica no tamanho do story.</p></div></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg><div><h3>Salve e marque a Rizzo</h3><p id="guiaSalvar">Toque em Salvar na galeria. Se preferir sem fundo, toque em Só a foto. Ao postar, marque @rizzofotografia_.</p></div></li>
     </ol>
@@ -361,7 +362,7 @@ let N=4,fotos=[],fluxo=null,lado='user',seg=3,ocupada=false,alvo=null;
 const video=$('video');
 $('#qtd').onclick=e=>{const b=e.target.closest('button');if(!b)return;N=+b.dataset.n;$$('#qtd button').forEach(x=>x.setAttribute('aria-pressed',x===b));modelo()};
 function modelo(){$('#modelo').innerHTML={1:'<b>1 foto:</b> uma pose só, grande, no estilo foto instantânea.',3:'<b>3 fotos:</b> uma tirinha com três poses seguidas.',4:'<b>4 fotos:</b> a tirinha completa, com quatro poses seguidas.'}[N]}modelo();
-$('#entrar').onclick=()=>{audio();fotos=Array(N).fill(null);alvo=null;memo={};medidas();E=padrao();passado=[];futuro=[];sel=-1;fundo='retro';abrirCamera()};
+$('#entrar').onclick=()=>{audio();fotos=Array(N).fill(null);alvo=null;memo={};medidas();E=padrao();passado=[];futuro=[];sel=-1;fundo='retro';pegaPapel(PAPEIS[E.papel]);abrirCamera()};
 function abrirCamera(){ir('camera');vagas();ligar()}
 function desligar(){fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;video.srcObject=null}
 let pedido=0,falhou=false;const toque=matchMedia('(pointer:coarse)').matches;
@@ -432,9 +433,39 @@ const cheio=(c,w,h,cor)=>{c.fillStyle=cor;c.fillRect(0,0,w,h)};
 function flocoN(c,x,y,R){c.lineWidth=R*.13;c.lineCap='round';for(let i=0;i<6;i++){c.save();c.translate(x,y);c.rotate(i*Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-R);c.moveTo(-R*.28,-R*.85);c.lineTo(0,-R*.58);c.lineTo(R*.28,-R*.85);c.stroke();c.restore()}}
 /* Papéis, carimbos, frases e fundos de Natal ficam guardados: troque para true para voltarem a aparecer. */
 const NATAL=false;
+/* true traz de volta os papéis e os fundos anteriores a esta versão, que ficam guardados aqui no código */
+const ANTIGOS=false;
 const coracao=(c,x,y,q,cor)=>{c.save();c.translate(x,y);c.scale(q,q);c.fillStyle=cor;c.beginPath();c.moveTo(0,34);c.bezierCurveTo(-44,4,-38,-34,-17,-34);c.bezierCurveTo(-7,-34,-2,-27,0,-20);c.bezierCurveTo(2,-27,7,-34,17,-34);c.bezierCurveTo(38,-34,44,4,0,34);c.fill();c.restore()};
 const margarida=(c,x,y,R,cor,miolo)=>{c.fillStyle=cor;for(let i=0;i<8;i++){c.save();c.translate(x,y);c.rotate(i*Math.PI/4);c.beginPath();c.ellipse(0,-R*.62,R*.24,R*.4,0,0,7);c.fill();c.restore()}c.fillStyle=miolo;c.beginPath();c.arc(x,y,R*.3,0,7);c.fill()};
+/* detalhes que vão por cima das fotos: fita, cantoneiras de álbum e numeração de filme */
+const fita=(c,q)=>q.forEach(([x,y,w],i)=>{const e=i%2?-1:1,L=132,A=36;c.save();c.translate(e>0?x+w-92:x+92,y+1);c.rotate(e*.07);c.beginPath();c.moveTo(-L/2,-A/2);c.lineTo(L/2,-A/2);for(let j=1;j<=6;j++)c.lineTo(L/2-(j%2?5:0),-A/2+j*A/6);c.lineTo(-L/2,A/2);for(let j=5;j>=0;j--)c.lineTo(-L/2+(j%2?5:0),-A/2+j*A/6);c.closePath();c.shadowColor='#00000040';c.shadowBlur=7;c.shadowOffsetY=3;c.fillStyle='#ead9b4e0';c.fill();c.shadowColor='transparent';c.clip();const r=sorteio(17+i);for(let j=0;j<26;j++){c.fillStyle=r()>.5?'#ffffff26':'#8a6a3a1c';c.fillRect(-L/2+r()*L,-A/2,1+r()*4,A)}c.restore()});
+const cantoneiras=(c,q)=>q.forEach(([x,y,w,h])=>{for(const[a,b,sx,sy]of[[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){c.save();c.translate(a,b);c.scale(sx,sy);c.shadowColor='#00000080';c.shadowBlur=7;c.shadowOffsetY=3;c.fillStyle='#e9dcc3';c.beginPath();c.moveTo(-9,-9);c.lineTo(50,-9);c.lineTo(-9,50);c.closePath();c.fill();c.shadowColor='transparent';c.strokeStyle='#b7a27c';c.lineWidth=1.5;c.beginPath();c.moveTo(41,-5);c.lineTo(-5,41);c.stroke();c.restore()}});
+const negativo=(c,q)=>{if(q.length<2)return;c.save();c.fillStyle='#e8a24a';c.font='600 15px Figtree,sans-serif';c.textAlign='center';c.textBaseline='middle';q.forEach(([x,y,w,h],i)=>{for(const[a,t]of[[x-19,'RIZZO 400'],[x+w+19,`${i+1}  \u25B8  ${i+1}A`]]){c.save();c.translate(a,y+h/2);c.rotate(a<x?-Math.PI/2:Math.PI/2);c.fillText(t,0,0);c.restore()}});c.restore()};
+/* papel com textura: imagem própria em fundos/p-*.webp; enquanto carrega, vale a cor de base */
+const prontasTx={};
+const pegaPapel=async p=>{if(p.img&&!prontasTx[p.img]){const i=await textura(p.img);if(i)prontasTx[p.img]=i}};
+function pintaPapel(c,p,w,h){
+  cheio(c,w,h,p.base);const im=prontasTx[p.img];if(im)c.drawImage(im,0,0,w,w*im.naturalHeight/im.naturalWidth);
+  if(p.borda)for(const[a,b,x,y]of[[0,0,70,0],[w,0,w-70,0],[0,0,0,70],[0,h,0,h-90]]){const g=c.createLinearGradient(a,b,x,y);g.addColorStop(0,`rgba(${p.borda},.34)`);g.addColorStop(.35,`rgba(${p.borda},.12)`);g.addColorStop(1,`rgba(${p.borda},0)`);c.fillStyle=g;c.fillRect(0,0,w,h)}
+}
 const PAPEIS={
+  n_fosco:{nome:'Fotográfico',ink:'#1c1c1c',img:'p-fosco',base:'#f8f6f1'},
+  n_preta:{nome:'Preto',ink:'#ffffff',img:'p-preta',base:'#1e1b1a'},
+  n_negativo:{nome:'Negativo',ink:'#f7ead2',img:'p-negativo',base:'#17100d',f:negativo},
+  n_album:{nome:'Álbum',ink:'#f3e6d0',img:'p-album',base:'#2c2623',f:cantoneiras},
+  n_antiga:{nome:'Antiga',ink:'#5a3a1c',img:'p-antiga',base:'#ecdcbd',borda:'120,72,24'},
+  n_cru:{nome:'Algodão',ink:'#3b2a1c',img:'p-cru',base:'#ede5d8',f:fita},
+  n_kraft:{nome:'Kraft',ink:'#3a2411',img:'p-kraft',base:'#bd9162',f:fita},
+  n_amassado:{nome:'Amassado',ink:'#1c1c1c',img:'p-amassado',base:'#efeae0'},
+  n_quadriculado:{nome:'Caderno',ink:'#24406b',img:'p-quadriculado',base:'#f6f2e8',f:fita},
+  n_linho:{nome:'Linho',ink:'#3f2f1c',img:'p-linho',base:'#cdbfa3'},
+  n_vinho:{nome:'Vinho',ink:'#fff3dc',img:'p-vinho',base:'#5c0f18'},
+  n_rose:{nome:'Rosé',ink:'#6b1f2c',img:'p-rose',base:'#ecc4bd'},
+  n_musgo:{nome:'Musgo',ink:'#fbf3df',img:'p-musgo',base:'#4d5b3c'},
+  n_terracota:{nome:'Terracota',ink:'#fff6ea',img:'p-terracota',base:'#b9623f'},
+  n_xadrez:{nome:'Xadrez',ink:'#45130f',img:'p-xadrez',base:'#ecdcc6',placa:'#fbf4e6'},
+  n_vichy:{nome:'Vichy',ink:'#3c5230',img:'p-vichy',base:'#e9dcc0',placa:'#fbf6ea'},
+  n_ondas:{nome:'Ondas',ink:'#8a2b12',img:'p-ondas',base:'#e2902a',placa:'#fbf0dc'},
   instantanea:{nome:'Instantânea',ink:'#2a6b5c',so1:true,d(c,w,h){cheio(c,w,h,'#f7f6f2');const r=sorteio(63);c.lineCap='round';c.lineWidth=1.1;
     for(let y=0,l=0;y<h;y+=5,l++)for(let x=l%2*5;x<w;x+=10){const v=r();c.strokeStyle=v>.5?'#ffffff':`rgba(120,116,104,${.05+v*.16})`;c.beginPath();c.moveTo(x,y);c.lineTo(x+4.5,y+2.6);c.stroke()}
     const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#ffffff55');g.addColorStop(1,'#8a857622');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -460,10 +491,11 @@ const PAPEIS={
   ondas:{nome:'Ondas',ink:'#8a2b12',placa:'#fff1dc',d(c,w,h){cheio(c,w,h,'#fff1dc');c.lineWidth=20;['#e8402f','#f28c38','#f6c453','#b8431f'].forEach((k,i)=>{c.strokeStyle=k;for(let x=i*26-60;x<w+60;x+=130){c.beginPath();for(let y=-20;y<=h+20;y+=12)c.lineTo(x+Math.sin(y/62)*24,y);c.stroke()}})}},
   confete:{nome:'Confete',ink:'#161214',placa:'#ffffff',d(c,w,h){cheio(c,w,h,'#ffffff');const r=sorteio(71),k=['#e8402f','#f6b93b','#2f6fc0','#f29ab0','#2f9e77'];for(let i=0;i<w*h/2600;i++){c.save();c.translate(r()*w,r()*h);c.rotate(r()*6);c.fillStyle=k[i%5];if(i%3)c.fillRect(-7,-3,14+r()*5,6);else{c.beginPath();c.arc(0,0,5,0,7);c.fill()}c.restore()}}}
 };
-if(!NATAL)for(const k of['pinheiro','bengala','xadrez','neve','azevinho','trico'])PAPEIS[k].natal=true;
+for(const k of['pinheiro','bengala','xadrez','neve','azevinho','trico'])PAPEIS[k].natal=!NATAL;
+for(const p of Object.values(PAPEIS))if(p.img)p.d=(c,w,h)=>pintaPapel(c,p,w,h);
 /* ordem na tela */
-const ORDEM=['instantanea','branco','preto','vinho','coral','rosa','filme','damas','coracoes','flores','listras','vichy','ondas','confete','kraft'];
-const listaPapeis=[...ORDEM,...Object.keys(PAPEIS).filter(k=>!ORDEM.includes(k)&&!PAPEIS[k].natal)];
+const ORDEM=['instantanea','n_fosco','n_preta','n_negativo','n_album','n_antiga','n_cru','n_kraft','n_amassado','n_quadriculado','n_linho','n_vinho','n_rose','n_musgo','n_terracota','n_xadrez','n_vichy','n_ondas'];
+const listaPapeis=[...ORDEM,...Object.keys(PAPEIS).filter(k=>!ORDEM.includes(k)&&(PAPEIS[k].natal===undefined?ANTIGOS:!PAPEIS[k].natal))];
 
 /* ---------- efeitos: feitos ponto a ponto para funcionar no iPhone ---------- */
 const EFEITOS={original:'Original',vintage:'Vintage',luzinhas:'Luzinhas',quente:'Quente',frio:'Frio',pb:'Preto e branco',sepia:'Sépia',antigo:'Filme antigo'};
@@ -529,7 +561,7 @@ if(!NATAL)for(const k of['gorro','arvore','bengala','biscoito','bola','floco','a
 const figs={},prontas=Promise.all(Object.entries(CARIMBOS).map(([k,[,s]])=>{const i=figs[k]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(s);return i.decode().catch(()=>{})}));
 
 /* ---------- letras e marca ---------- */
-const LETRAS={livro:['Livro','400','"Source Serif 4"',52],classica:['Clássica','italic 400','"Instrument Serif"',58],moderna:['Moderna','800','"Bricolage Grotesque"',46],convite:['Convite','400','"Great Vibes"',60],bilhete:['Bilhete','600','Caveat',58]};
+const LETRAS={classica:['Clássica','italic 400','"Instrument Serif"',58],livro:['Livro','400','"Source Serif 4"',52],moderna:['Moderna','800','"Bricolage Grotesque"',46],convite:['Convite','400','"Great Vibes"',60],bilhete:['Bilhete','600','Caveat',58]};
 /* cor da data; a automática acompanha o papel */
 const CORES={auto:['Padrão'],azul:['Azul','#2b3cc4'],preto:['Preto','#1c1c1c'],branco:['Branco','#ffffff'],vermelho:['Vermelho','#c4283a'],bordo:['Bordô','#6b0f1a'],verde:['Verde','#1f6b45'],dourado:['Dourado','#c08a1e'],rosa:['Rosa','#d9628a'],roxo:['Roxo','#6a4aa5'],marrom:['Marrom','#6b4226'],prata:['Prata','#9a9ea6']};
 const corData=p=>CORES[E.cd][1]||(p.so1?'#2b3cc4':p.ink);
@@ -544,7 +576,7 @@ function marca(c,cx,cy,ink,lw=108){
 }
 
 /* ---------- tirinha ---------- */
-const padrao=()=>({papel:N===1?'instantanea':'branco',ef:N===1?'vintage':'original',luz:0,grao:0,letra:N===1?'livro':'moderna',frase:'Que dia bom'+(N===1?' ✨':''),vf:N!==1,vd:true,cd:'auto',car:[],topo:44});
+const padrao=()=>({papel:N===1?'instantanea':'n_fosco',ef:N===1?'vintage':'original',luz:0,grao:0,letra:'classica',frase:'Que dia bom'+(N===1?' ✨':''),vf:N!==1,vd:true,cd:'auto',car:[],topo:44});
 let E=padrao(),passado=[],futuro=[],sel=-1,memo={};
 /* medidas das fotos na tirinha: largura, altura, margem do topo, espaço entre elas e raio dos cantos */
 let LF,AF,TOPO,VAO,RAIO,FX,PE;
@@ -561,16 +593,17 @@ function cantos(c,x,y,w,h,q){c.beginPath();c.moveTo(x+q,y);c.arcTo(x+w,y,x+w,y+h
 function desenha(cv,esc,marcaSel){
   ajustaTopo();
   const h=alt();cv.width=600*esc;cv.height=h*esc;const c=cv.getContext('2d');c.scale(esc,esc);
-  const p=PAPEIS[E.papel];const u=fotos.length===1;livre=PE;livreTopo=u?TOPO-6:0;p.d(c,600,h);livre=livreTopo=0;
+  const p=PAPEIS[E.papel];const u=fotos.length===1;livre=PE;livreTopo=u?TOPO-6:0;p.d(c,600,h);livre=livreTopo=0;if(p.img&&!prontasTx[p.img])pegaPapel(p).then(()=>{if(prontasTx[p.img]&&PAPEIS[E.papel]===p)pinta()});
   fotos.forEach((f,i)=>{const y=TOPO+i*(AF+VAO),w=LF*esc|0,k=[i,w,E.ef,E.luz,E.grao].join();
     if(memo[i+'|'+w]?.k!==k)memo[i+'|'+w]={k,cv:revela(f,w,w*AF/LF|0,E.ef,E.luz,E.grao)};
     c.save();cantos(c,FX,y,LF,AF,RAIO);c.clip();c.drawImage(memo[i+'|'+w].cv,FX,y,LF,AF);c.restore();if(u){c.strokeStyle='#0000004d';c.lineWidth=1.6;cantos(c,FX,y,LF,AF,RAIO);c.stroke()}});
+  p.f?.(c,fotos.map((_,i)=>[FX,TOPO+i*(AF+VAO),LF,AF]));
   if(u)textosUma(c,p,h);else textosTira(c,p,h);
   carimba(c,marcaSel);
 }
 /* foto única: data à mão embaixo e frase no alto só se a pessoa quiser; a logo e o @ entram só no story */
 function textosUma(c,p,h){
-  if(p.placa){c.fillStyle=p.placa;if(TOPO>60){cantos(c,FX,14,LF,TOPO-26,10);c.fill()}if(E.vd){cantos(c,FX,h-PE+18,LF,PE-36,10);c.fill()}}
+  if(p.placa&&p.img){if(TOPO>60)etiqueta(c,FX,14,LF,TOPO-28,p.placa);if(E.vd)etiqueta(c,FX+LF-262,h-PE+34,262,PE-70,p.placa)}else if(p.placa){c.fillStyle=p.placa;if(TOPO>60){cantos(c,FX,14,LF,TOPO-26,10);c.fill()}if(E.vd){cantos(c,FX,h-PE+18,LF,PE-36,10);c.fill()}}
   const m=p.placa?16:2;c.fillStyle=p.ink;c.textBaseline='middle';c.textAlign='left';
   if(E.vf&&E.frase.trim()){const[,peso,fam,tam]=LETRAS[E.letra];let s=tam*.78|0;do c.font=`${peso} ${s}px ${fam},serif`;while(c.measureText(E.frase).width>LF-2*m&&(s-=2)>16);c.fillText(E.frase,FX+m,p.placa?43:44)}
   const y=h-PE/2+(p.placa?0:2);
@@ -580,7 +613,7 @@ function textosTira(c,p,h){
   const topo=h-PE,linhas=[];
   if(E.vf&&E.frase.trim())linhas.push(['f',66]);if(E.vd)linhas.push(['d',34]);linhas.push(['m',52]);
   const tot=linhas.reduce((s,l)=>s+l[1],0);let y=topo+24+(PE-72-tot)/2;
-  if(p.placa){c.fillStyle=p.placa;cantos(c,FX,topo+24,LF,PE-44,RAIO);c.fill()}
+  if(p.placa&&p.img)etiqueta(c,FX,topo+24,LF,PE-48,p.placa);else if(p.placa){c.fillStyle=p.placa;cantos(c,FX,topo+24,LF,PE-44,RAIO);c.fill()}
   for(const[t,a]of linhas){const m=y+a/2;c.fillStyle=p.ink;c.textAlign='center';c.textBaseline='middle';
     if(t==='f'){const[,peso,fam,tam]=LETRAS[E.letra];let s=tam;do c.font=`${peso} ${s}px ${fam},serif`;while(c.measureText(E.frase).width>420&&(s-=2)>18);c.fillText(E.frase,300,m)}
     else if(t==='d'){c.fillStyle=corData(p);c.font='500 21px Figtree,sans-serif';c.fillText(new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),300,m)}
@@ -609,13 +642,16 @@ const botao=(k,nome,el)=>{const b=document.createElement('button');b.dataset.k=k
 async function editor(){
   await Promise.race([Promise.all([prontas,fontes]),espera(2500)]);
   if(!$('#papeis').children.length){
-    $('#papeis').append(...listaPapeis.map(k=>{const p=PAPEIS[k];const c=document.createElement('canvas');c.width=180;c.height=180;const x=c.getContext('2d');x.scale(.6,.6);p.d(x,300,300);const b=botao(k,p.nome,c);b.onclick=()=>muda(()=>E.papel=k);return b}));
+    $('#papeis').append(...listaPapeis.map(k=>{const c=document.createElement('canvas');c.width=180;c.height=180;const b=botao(k,PAPEIS[k].nome,c);b.onclick=()=>muda(()=>E.papel=k);return b}));
     $('#carimbos').append(...Object.entries(CARIMBOS).map(([k,[n]])=>{const i=new Image();i.src=figs[k].src;i.alt='';const b=botao(k,n,i);b.onclick=()=>cola(k);return b}));
     $('#letras').append(...Object.entries(LETRAS).map(([k,l])=>{const b=botao(k,l[0]);b.style.font=`${l[1]} 21px ${l[2]},serif`;b.onclick=()=>muda(()=>{E.letra=k;E.vf=true});return b}));
     $('#cores').append(...Object.entries(CORES).map(([k,[n,cor]])=>{const i=document.createElement('i');if(cor)i.style.background=cor;const b=botao(k,n,i);b.onclick=()=>muda(()=>{E.cd=k;E.vd=true});return b}));
     $('#ideias').append(...IDEIAS.map(t=>{const b=botao(t,t);b.onclick=()=>muda(()=>{E.frase=t;E.vf=true});return b}));
   }
   const mini=recorte(fotos[0],fotos[0].width,fotos[0].height,false,320,240);
+  $$('#papeis button').forEach(async b=>{const p=PAPEIS[b.dataset.k],x=b.querySelector('canvas').getContext('2d'),im=p.img?await textura('min/'+p.img):null;x.save();
+    if(im)x.drawImage(im,0,0,180,180);else{x.scale(.45,.45);p.d(x,400,400)}x.restore();x.save();x.shadowColor='#0005';x.shadowBlur=6;x.shadowOffsetY=2;x.drawImage(mini,30,28,120,90);x.restore();
+    if(p.f&&p.f!==negativo){x.save();x.scale(.5,.5);p.f(x,[[60,56,240,180]]);x.restore()}});
   $('#efeitos').replaceChildren(...Object.entries(EFEITOS).map(([k,n])=>{const b=botao(k,n,revela(mini,160,120,k,0,0));b.onclick=()=>muda(()=>E.ef=k);return b}));
   sinc();
 }
@@ -646,7 +682,7 @@ for(const t of['pointerup','pointercancel'])tira.addEventListener(t,()=>{arr=nul
 const grande=document.createElement('canvas');let baixar=null;
 if(emClaude)Promise.resolve(window.claude.use?.('downloads')).then(d=>{baixar=d}).catch(()=>{});
 $('#imprimir').hidden=emClaude;
-$('#pronto').onclick=()=>{sel=-1;desenha(grande,2,false);for(const k in memo)if(k.endsWith('|'+LF*2))delete memo[k];$('#final').src=grande.toDataURL('image/jpeg',.93);$('#final').alt=N===1?'Sua foto pronta':'Sua tirinha pronta';$('#msg').textContent='';abreStory();sinos()};
+$('#pronto').onclick=async()=>{sel=-1;await Promise.race([pegaPapel(PAPEIS[E.papel]),espera(6000)]);desenha(grande,2,false);for(const k in memo)if(k.endsWith('|'+LF*2))delete memo[k];$('#final').src=grande.toDataURL('image/jpeg',.93);$('#final').alt=N===1?'Sua foto pronta':'Sua tirinha pronta';$('#msg').textContent='';abreStory();sinos()};
 $('#voltar').onclick=()=>{ir('editor');sinc()};
 $('#novas').onclick=()=>{fotos=[];alvo=null;memo={};E=padrao();passado=[];futuro=[];ir('escolha')};
 const iphone=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -717,8 +753,7 @@ const fogo=(c,x,y,R,rgb)=>{brilhoEm(c,x,y,R*1.1,rgb,.28);c.lineCap='round';for(l
 const liso=(nome,cor,tinta)=>[nome,c=>cheio(c,1080,1920,cor),tinta];
 /* cortina de veludo com pregas */
 const pregas=(c,a,b,m)=>{for(let x=0;x<1080;x+=90){const g=c.createLinearGradient(x,0,x+90,0);g.addColorStop(0,a);g.addColorStop(.38,b);g.addColorStop(.6,m);g.addColorStop(1,a);c.fillStyle=g;c.fillRect(x,0,91,1920)}const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0005');g.addColorStop(.16,'#0000');g.addColorStop(.84,'#0000');g.addColorStop(1,'#0005');c.fillStyle=g;c.fillRect(0,0,1080,1920)};
-/* fundos anteriores, guardados: ANTIGOS=true (e NATAL=true para os de Natal) traz as abas de volta */
-const ANTIGOS=false;
+/* fundos anteriores, guardados: ver ANTIGOS e NATAL */
 const GUARDADOS={
  'Natal':{
   vila:['Vila',c=>{ceu(c,'#0b1a38','#1f3a66','#5b7ba3');astros(c,150,1300);lua(c,880,140,66);colina(c,1560,34,1,'#a9c2dc');for(const[x,h]of[[36,300],[1044,320],[330,210],[760,220]])pinho(c,x,1712,h,'#1b4a3a','#f4f9ff');for(const[x,w,h,k,t]of[[80,170,130,'#a63a34','#7a2430'],[385,150,112,'#c98a3f','#8a4a2a'],[560,165,128,'#3f6f63','#234b42'],[830,170,124,'#8a3548','#5d2030']])casa(c,x,1748,w,h,k,t);colina(c,1738,12,2.4,'#f4f8fd');flocos(c,190)},'#1d3a63'],
